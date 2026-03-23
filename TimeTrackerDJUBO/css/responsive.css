@@ -1,0 +1,136 @@
+/* ≤ 991px: Medium devices (tablets, 768px and up) */
+@media (max-width: 991px) {
+  .dashboard-card {
+    padding: 1rem 0.7rem;
+  }
+  .col-md-2.d-none.d-md-block {
+    display: none !important;
+  }
+  .col-md-10 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .row {
+    flex-direction: column;
+  }
+}
+
+/* ≤ 768px: Tablet and below */
+@media (max-width: 768px) {
+  .dashboard-card {
+    margin-bottom: 1rem;
+    padding: 1rem 0.5rem;
+  }
+  .header-welcome,
+  .card-title,
+  h2, h3, h4, h5 {
+    font-size: 1.2rem !important;
+  }
+  .btn,
+  .btn-orange,
+  .btn-gray,
+  .btn-yellow {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  .sidebar {
+    display: none !important;
+  }
+  .table {
+    font-size: 0.95rem;
+  }
+  .table th, .table td {
+    white-space: normal !important;
+    word-break: break-word;
+  }
+  .clock {
+    font-size: 1.5rem;
+  }
+}
+
+/* ≤ 767px: Smaller tablets and large phones */
+@media (max-width: 767px) {
+  .dashboard-card {
+    padding: 0.7rem 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .table-responsive {
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  .table th, .table td {
+    font-size: 0.95em;
+    padding: 0.5em 0.3em;
+  }
+  .modal-content {
+    border-radius: 10px;
+  }
+  .d-flex.justify-content-between.align-items-center.mb-4.px-2 {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.7rem;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .btn.btn-lg {
+    font-size: 1em;
+    padding: 0.5em 1em;
+  }
+}
+
+/* ≤ 480px: Mobile */
+@media (max-width: 480px) {
+  .dashboard-card {
+    padding: 0.75rem 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .header-welcome,
+  .card-title,
+  h2, h3, h4, h5 {
+    font-size: 1rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  .btn,
+  .btn-orange,
+  .btn-gray,
+  .btn-yellow {
+    width: 100%;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .form-group,
+  .form-control,
+  input,
+  select,
+  label {
+    width: 100% !important;
+    display: block !important;
+    font-size: 1rem !important;
+  }
+  .table th:nth-child(5), /* Breaks */
+  .table th:nth-child(7), /* Status */
+  .table td:nth-child(5),
+  .table td:nth-child(7) {
+    display: none;
+  }
+  .table {
+    font-size: 0.85rem;
+  }
+  .clock {
+    font-size: 1.1rem;
+    margin: 1rem 0;
+  }
+  .session-timer {
+    font-size: 1rem;
+  }
+  .sidebar {
+    display: none !important;
+  }
+  .mb-3, .mb-4 {
+    margin-bottom: 0.5rem !important;
+  }
+  .pt-3, .pb-3 {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}

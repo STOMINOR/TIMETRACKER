@@ -1,0 +1,29 @@
+<div class="container-fluid admin-main-container" ng-controller="adminController">
+  <div class="login-bg d-flex justify-content-center" ng-controller="loginController">
+    <div class="login-card shadow">
+        <div class="text-center mb-4">
+          <div class="djubo-logo-box" style="margin:0 auto 0.5rem auto;">
+            <img src="https://djubo-static.s3.amazonaws.com/media/images/djubo-logo-v5.png" alt="DJUBO Logo" class="djubo-logo-img">
+          </div>
+          <div class="timetracker-logo">TIMETRACKER</div>
+          <span class="timetracker-sub">by DJUBO</span>
+        </div>
+      <form name="loginForm" ng-submit="login()" autocomplete="off">
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="username">Username</label>
+          <input type="text" id="username" class="form-control" ng-model="username" required autofocus placeholder="Enter username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="password">Password</label>
+          <input type="password" id="password" class="form-control" ng-model="password" required placeholder="Enter password">
+        </div>
+        <div class="mb-3 text-danger" ng-if="loginError">
+          Invalid username or password.
+        </div>
+          <div class="text-center">
+          <button type="submit" class="btn btn-orange fw-bold" style="font-size:1em; padding:0.5em 2.5em; min-width:120px;">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

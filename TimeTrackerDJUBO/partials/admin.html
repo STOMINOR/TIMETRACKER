@@ -1,0 +1,203 @@
+<div class="container-fluid" ng-controller="adminController" style="max-width:1100px; margin:auto;">
+  <!-- Header with Logout -->
+  <div class="row bg-white py-3 mb-4 shadow-sm align-items-center">
+    <div class="col">
+      <h2 class="mb-0" style="color:#ff8800;">Admin Dashboard - TimeTracker</h2>
+    </div>
+    <div class="col-auto ms-auto text-end">
+    <button class="btn btn-orange btn-logout" style="background:#fff; color:#ff8800; font-weight:700; border:none; border-radius:8px; padding:0.5em 1.5em;" ng-click="logout()">
+      <span class="glyphicon glyphicon-log-out"></span> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Example: Top bar inside dashboard.html or admin.html -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="header-welcome mb-0">Welcome, {{loggedInUser.username}}</h2>
+    <div class="djubo-logo-box">
+      <img src="https://djubo-static.s3.amazonaws.com/media/images/djubo-logo-v5.png" alt="DJUBO Logo" class="djubo-logo-img">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <!-- Add New User Section -->
+      <div class="dashboard-card mb-4 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Manage Users</h5>
+        <button class="btn btn-orange" ng-click="openAddUserModal()">
+          <i class="bi bi-person-plus"></i> Add New User
+        </button>
+      </div>
+
+      <!-- Attendance Overview Table -->
+      <div class="dashboard-card">
+        <div class="row mb-3">
+          <div class="col-md-3 mb-2">
+            <input type="date" class="form-control" ng-model="filterDate" placeholder="Filter by Date">
+          </div>
+          <div class="col-md-3 mb-2">
+            <input type="text" class="form-control" ng-model="filterUsername" placeholder="Filter by Username">
+          </div>
+          
+          <div class="col-md-3 mb-2">
+            <select class="form-control" ng-model="filterRole">
+              <option value="">All Roles</option>
+              <option ng-repeat="role in uniqueRoles" value="{{role}}">{{role | uppercase}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Username</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Breaks</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in attendanceEntries()">
+                <td>{{row.date}}</td>
+                <td>{{row.username}}</td>
+                <td>{{row.checkIn}}</td>
+                <td>{{row.checkOut}}</td>
+                <td>
+                  <span ng-repeat="b in row.breaks">{{b}}<span ng-if="!$last">, </span></span>
+                </td>
+                <td>{{row.duration}}</td>
+              </tr>
+              <tr ng-if="(attendanceEntries() | filter:{date:filterDate, username:filterUsername}).length === 0">
+                <td colspan="9" class="text-center text-muted">No attendance records found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Example: Show all users -->
+      <div class="dashboard-card mt-4">
+        <h5 class="mb-3">All Users</h5>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="user in users">
+              <td>{{user.username}}</td>
+              <td>{{user.firstName}}</td>
+              <td>{{user.lastName}}</td>
+              <td>{{user.role}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Leave Requests Section -->
+      <div class="dashboard-card mb-4">
+        <h5 class="mb-2">Leave Requests</h5>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="leave in allLeaves">
+              <td>{{leave.username}}</td>
+              <td>{{leave.from}}</td>
+              <td>{{leave.to}}</td>
+              <td>{{leave.reason}}</td>
+              <td>
+                <span ng-class="{
+                  'text-warning': leave.status=='Pending',
+                  'text-success': leave.status=='Approved',
+                  'text-danger': leave.status=='Rejected'
+                }">{{leave.status}}</span>
+              </td>
+              <td>
+                <button ng-if="leave.status=='Pending'" class="btn btn-success btn-sm" ng-click="updateLeaveStatus(leave, 'Approved')">Approve</button>
+                <button ng-if="leave.status=='Pending'" class="btn btn-danger btn-sm" ng-click="updateLeaveStatus(leave, 'Rejected')">Reject</button>
+              </td>
+            </tr>
+            <tr ng-if="!allLeaves.length"><td colspan="6" class="text-center">No leave requests yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Employee Working Hours Chart -->
+      <div class="dashboard-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Employee Working Details</h5>
+          <select class="form-control" style="width:auto; min-width:180px;"
+                  ng-model="selectedEmployee"
+                  ng-options="user.username as user.username for user in users | filter:{role:'employee'}"
+                  ng-change="filterChartByEmployee()">
+            <option value="">All Employees</option>
+          </select>
+        </div>
+        <canvas id="employeeHoursChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <form name="addUserForm" ng-submit="addUser()">
+          <div class="modal-header bg-orange" style="color:#fff;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+            <h4 class="modal-title" id="addUserModalLabel">Add New User</h4>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" class="form-control" ng-model="newUser.firstName" pattern="^[A-Za-z]+$" title="Only alphabets allowed" required>
+              <!-- <input type="text" class="form-control" ng-model="newUser.firstName" onkeypress="return /[a-zA-Z]/.test(event.key)" required> -->
+
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" class="form-control" ng-model="newUser.lastName" pattern="^[A-Za-z]+$" title="Only alphabets allowed" required>
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" class="form-control" ng-model="newUser.username" pattern="^[A-Za-z0-9]+$" title="Only letters and numbers allowed" required>
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" class="form-control" ng-model="newUser.password" required>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select class="form-control" ng-model="newUser.role" required>
+                <option value="">Select Role</option>
+                <option ng-repeat="role in uniqueRoles" value="{{role}}">{{role | uppercase}}</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-gray" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-orange" ng-disabled="addUserForm.$invalid">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

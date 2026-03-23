@@ -1,0 +1,158 @@
+<div class="container mt-5" ng-controller="dashboardController">
+
+  <!-- Top Bar with Logout -->
+  <div class="dashboard-header d-flex justify-content-between align-items-center mb-4" style="background:#ff8800; border-radius:20px; box-shadow:0 4px 24px #ff880033; padding: 0.7rem 2rem;">
+    <div class="d-flex align-items-center">
+      <div class="djubo-logo-box" style="margin:0 auto 0.5rem auto;">
+            <img src="https://djubo-static.s3.amazonaws.com/media/images/djubo-logo-v5.png" alt="DJUBO Logo" class="djubo-logo-img">
+          </div>
+      <h2 class="welcome-title mb-0" style="color:#fff; font-weight:800; letter-spacing:1px;">
+        Welcome, {{loggedInUser.username}}
+      </h2>
+    </div>
+    <button class="btn btn-orange btn-logout" style="background:#fff; color:#ff8800; font-weight:700; border:none; border-radius:8px; padding:0.5em 1.5em;" ng-click="logout()">
+      <span class="glyphicon glyphicon-log-out"></span> Logout
+    </button>
+  </div>
+
+  <div class="row">
+    <!-- Left Side: Main Content -->
+    <div class="col-md-8 col-12">
+      <!-- Live Clock -->
+      <div class="clock mb-4">{{currentTime | date:'mediumTime'}}</div>
+
+      <!-- Action Button (Single Check In/Out) -->
+      <div class="mb-4">
+        <button 
+          class="btn me-2"
+          ng-class="hasCheckedIn ? 'btn-gray' : 'btn-orange'"
+          ng-click="toggleCheckInOut()"
+          ng-if="!hasCheckedOut">
+          {{hasCheckedIn? 'Check Out': 'Check In' }}
+        </button>
+        <button 
+          class="btn me-2"
+          ng-class="isOnBreak() ? 'btn-gray' : 'btn-yellow'"
+          ng-click="toggleBreak()"
+          ng-disabled="!hasCheckedIn || hasCheckedOut">
+          {{ isOnBreak() ? 'End Break' : 'Take Break' }}
+        </button>
+        <span ng-if="isOnBreak()" class="ms-3 text-warning">
+          <i class="bi bi-clock"></i> On Break: <span ng-bind="breakTimer"></span>
+        </span>
+      </div>
+
+      <!-- Session Summary -->
+      <div class="dashboard-card p-3 mb-4" style="min-height:auto;">
+        <div>
+          <div><strong>Today's Session</strong></div>
+          <div><strong>Check-In:</strong> {{todaySession.checkIn || '---'}}</div>
+          <div><strong>Check-Out:</strong> {{todaySession.checkOut || '---'}}</div>
+          <div><strong>Breaks:</strong>
+            <span ng-if="todaySession.breaks && todaySession.breaks.length">
+              <span ng-repeat="b in todaySession.breaks">
+                <span ng-if="b && b.indexOf"> <!-- Agar string hai -->
+                  {{b}}
+                </span>
+                <span ng-if="b && !b.indexOf"> <!-- Agar object hai -->
+                  Ongoing
+                </span>
+                <span ng-if="!$last">, </span>
+              </span>
+            </span>
+            <span ng-if="!todaySession.breaks || !todaySession.breaks.length">---</span>
+          </div>
+          <div><strong>Session Duration (excl. breaks):</strong> {{todaySession.duration || '00:00'}}</div>
+        </div>
+      </div>
+
+      <!-- Attendance History Section -->
+      <div class="dashboard-card mb-4">
+        <h5 class="mb-3">Attendance History</h5>
+        <div id="attendanceHot" style="width:100%;"></div>
+      </div>
+
+      <!-- Current Date & Time -->
+      <div class="dashboard-card mb-3">
+        <strong>Current Date & Time:</strong> {{currentDateTime}}
+      </div>
+
+      <!-- Leave Apply Button -->
+      <div class="mb-3">
+        <button class="btn btn-orange" ng-click="openLeaveModal()">Apply for Leave</button>
+      </div>
+
+      <!-- Leave Requests Table -->
+      <div class="dashboard-card mb-4">
+        <h5 class="mb-2">My Leave Requests</h5>
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>From</th>
+              <th>To</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="leave in leaveRequests">
+              <td>{{leave.from | date:'dd MMM yyyy'}}</td>
+<td>{{leave.to | date:'dd MMM yyyy'}}</td>
+
+              <td>{{leave.reason}}</td>
+              <td>
+                <span ng-class="{
+                  'text-warning': leave.status=='Pending',
+                  'text-success': leave.status=='Approved',
+                  'text-danger': leave.status=='Rejected'
+                }">{{leave.status}}</span>
+              </td>
+            </tr>
+            <tr ng-if="!leaveRequests.length"><td colspan="4" class="text-center">No leave requests yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Leave Apply Modal -->
+      <div class="modal fade" id="leaveModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+          <form ng-submit="applyLeave()" class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Apply for Leave</h5>
+              <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label>From Date</label>
+                <input type="date" class="form-control" ng-model="leaveForm.from" required min="{{todayDate}}">
+              </div>
+              <div class="form-group">
+                <label>To Date</label>
+                <input type="date" class="form-control" ng-model="leaveForm.to" required min="{{leaveForm.from || todayDate}}">
+              </div>
+              <div class="form-group">
+                <label>Reason</label>
+                <textarea class="form-control" ng-model="leaveForm.reason" required></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-orange">Apply</button>
+              <button type="button" class="btn btn-gray" data-dismiss="modal">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: Attendance Summary -->
+    <div class="col-md-4 col-12">
+      <div class="dashboard-card attendance-summary-card mb-4">
+        <h5 class="mb-3 text-orange" style="font-weight:700;">This Month's Attendance</h5>
+        <div><strong>Total Days:</strong> {{attendanceSummary.totalDays}}</div>
+        <div><strong>Present:</strong> {{attendanceSummary.presentDays}}</div>
+        <div><strong>Absent:</strong> {{attendanceSummary.absentDays}}</div>
+        <div><strong>Total Hours:</strong> {{attendanceSummary.totalHours}}</div>
+      </div>
+    </div>
+  </div>
+</div>
